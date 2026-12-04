@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumb"><a href="/">Beranda</a> › <a href="/artikel">Artikel</a> › {{ a.kategori }}</p>
+<div class="mod-meta byline"><span>Oleh <a href="/tentang#penulis">{{ author_name }}</a></span><span>Diterbitkan <time datetime="{{ a.published }}">{{ a.published_txt }}</time></span>{% if a.updated != a.published %}<span>Diperbarui <time datetime="{{ a.updated }}">{{ a.updated_txt }}</time></span>{% endif %}<span>{{ a.menit }} menit baca</span></div>
+<div class="read-grid"><div class="read-main">
+<article class="prose">
+{{ a.body|safe }}
+</article>
+{% if a.terkait %}<div class="card"><div class="card-title">Lanjutkan belajar</div><ul>{% for u, t in a.terkait %}<li><a href="{{ u }}">{{ t }}</a></li>{% endfor %}</ul></div>{% endif %}
+{% if lain %}<div class="card"><div class="card-title">Artikel lainnya</div><ul>{% for o in lain %}<li><a href="/artikel/{{ o.slug }}">{{ o.title }}</a></li>{% endfor %}</ul></div>{% endif %}
+<p class="cap">Menemukan kekeliruan di artikel ini? Kabari kami lewat halaman <a href="/kontak">Kontak</a> atau <a href="/masukan">Masukan</a>.</p>
+</div>
+<aside class="read-side">
+  <div class="side-card side-toc side-autotoc"><div class="side-h">Di halaman ini</div><ul></ul></div>
+  <div class="side-card"><div class="side-h">Penulis</div><p class="side-p"><b>{{ author_name }}</b></p>{% if author_bio %}<p class="side-p">{{ author_bio }}</p>{% endif %}</div>
+</aside>
+</div>
+{% endblock %}

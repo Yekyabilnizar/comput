@@ -21,7 +21,8 @@
 <link rel="preconnect" href="https://images.unsplash.com">
 {% if jsonld %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endif %}
 {% block head %}{% endblock %}
-{% if adsense %}<meta name="google-adsense-account" content="{{ adsense }}">{% endif %}
+{% if adsense %}<meta name="google-adsense-account" content="{{ adsense }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense }}" crossorigin="anonymous"></script>{% endif %}
 </head>
 <body>
 <div class="wrap">
@@ -57,9 +58,9 @@
 {% else %}<div class="legal"><span>⚖️</span><div>Hasil bersifat alat bantu, bukan pengganti konsultasi statistika. Verifikasi hasil penting (misalnya untuk publikasi) dengan software lain atau ahli statistika.</div></div>{% endif %}
 <footer class="foot">
   {% if lang=='en' %}GetComput · Learn statistics with built-in calculators<br>
-  <a href="/tentang">About</a><a href="/privasi">Privacy Policy &amp; Disclaimer</a><a href="/panduan">Method guide</a><a href="#" onclick="bukaCookie();return false">Cookie settings</a>
+  <a href="/tentang">About</a><a href="/artikel">Articles</a><a href="/kontak">Contact</a><a href="/privasi">Privacy Policy &amp; Disclaimer</a><a href="/syarat">Terms of Use</a><a href="/panduan">Method guide</a><a href="#" onclick="bukaCookie();return false">Cookie settings</a>
   {% else %}GetComput · Belajar statistika dengan alat hitung<br>
-  <a href="/tentang">Tentang</a><a href="/privasi">Kebijakan Privasi &amp; Penafian</a><a href="/panduan">Panduan metode</a><a href="#" onclick="bukaCookie();return false">Pengaturan cookie</a>{% endif %}
+  <a href="/tentang">Tentang</a><a href="/artikel">Artikel</a><a href="/kontak">Kontak</a><a href="/privasi">Kebijakan Privasi &amp; Penafian</a><a href="/syarat">Syarat &amp; Ketentuan</a><a href="/panduan">Panduan metode</a><a href="#" onclick="bukaCookie();return false">Pengaturan cookie</a>{% endif %}
 </footer>
 </div>
 <script>window.LANG="{{ lang }}";window.LP="{{ '/en' if lang=='en' else '' }}";</script>
@@ -68,16 +69,17 @@
 <script src="/static/fx.js?v={{ asset_v }}" defer></script>
 {% block scripts %}{% endblock %}
 <div id="cookie-bar" class="cookie-bar" hidden role="dialog" aria-label="{{ 'Cookie consent' if lang=='en' else 'Persetujuan cookie' }}">
-{% if lang=='en' %}<p>GetComput uses cookies to save your learning progress{% if adsense or ga_id %} and, if you agree, for analytics{% if ga_id %} (Google Analytics){% endif %}{% if adsense %} and ads (Google AdSense){% endif %}{% endif %}. <a href="/privasi">Learn more</a>.</p>
+{% if lang=='en' %}<p>GetComput uses cookies to save your learning progress{% if ga_id %} and, if you agree, for analytics (Google Analytics){% endif %}.{% if adsense %} Ads are served by Google AdSense; see the privacy policy for ad cookies.{% endif %} <a href="/privasi">Learn more</a>.</p>
 <div class="cookie-act"><button type="button" id="ck-no" class="btn sec">Necessary only</button><button type="button" id="ck-yes" class="btn pri">Agree</button></div>
-{% else %}<p>GetComput memakai cookie untuk menyimpan kemajuan belajar Anda{% if adsense or ga_id %} dan, bila Anda setuju, untuk analitik{% if ga_id %} (Google Analytics){% endif %}{% if adsense %} dan iklan (Google AdSense){% endif %}{% endif %}. <a href="/privasi">Pelajari selengkapnya</a>.</p>
+{% else %}<p>GetComput memakai cookie untuk menyimpan kemajuan belajar Anda{% if ga_id %} dan, bila Anda setuju, untuk analitik (Google Analytics){% endif %}.{% if adsense %} Iklan ditayangkan oleh Google AdSense; lihat kebijakan privasi tentang cookie iklan.{% endif %} <a href="/privasi">Pelajari selengkapnya</a>.</p>
 <div class="cookie-act"><button type="button" id="ck-no" class="btn sec">Hanya yang perlu</button><button type="button" id="ck-yes" class="btn pri">Setuju</button></div>{% endif %}
 </div>
 <script>
 (function(){var K="getcomput-cookie",c=null;try{c=localStorage.getItem(K)}catch(e){}
 var bar=document.getElementById("cookie-bar");
 function ga(){ {% if ga_id %}if(window.__gaLoaded)return;window.__gaLoaded=1;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","{{ ga_id }}",{anonymize_ip:true});var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}";document.head.appendChild(g);{% endif %} }
-function ads(){ ga();{% if adsense %}if(window.__adsLoaded)return;window.__adsLoaded=1;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense }}";document.head.appendChild(s);{% endif %} }
+/* Skrip AdSense dimuat langsung di <head>. Persetujuan iklan untuk pengunjung EEA/UK/Swiss diatur oleh pesan persetujuan Google (AdSense → Privasi & pesan). */
+function ads(){ ga(); }
 function set(v){try{localStorage.setItem(K,v)}catch(e){}bar.hidden=true;if(v==="yes")ads()}
 if(c==="yes")ads();else if(c!=="no")bar.hidden=false;
 document.getElementById("ck-yes").onclick=function(){set("yes")};

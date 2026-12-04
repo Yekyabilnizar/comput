@@ -15,9 +15,9 @@ EN_METHODS = set(_ME)  # slug metode yang sudah punya terjemahan lengkap
 EN_MODULES = set()     # diisi otomatis dari i18n_data.mods (lihat bawah berkas)
 
 NAV = {
-    "id": [("/", "🏠 Beranda"), ("/belajar", "🎓 Belajar"), ("/rancangan-percobaan", "🧪 Alat Rancangan"), ("/regresi", "📈 Alat Regresi"),
+    "id": [("/", "🏠 Beranda"), ("/belajar", "🎓 Belajar"), ("/artikel", "📰 Artikel"), ("/rancangan-percobaan", "🧪 Alat Rancangan"), ("/regresi", "📈 Alat Regresi"),
            ("/panduan", "🧭 Panduan Metode"), ("/alur-metode", "🗺️ Alur Metode"), ("/masukan", "💬 Masukan"), ("/tentang", "ℹ️ Tentang")],
-    "en": [("/", "🏠 Home"), ("/belajar", "🎓 Learn"), ("/rancangan-percobaan", "🧪 Design Tools"), ("/regresi", "📈 Regression Tools"),
+    "en": [("/", "🏠 Home"), ("/belajar", "🎓 Learn"), ("/artikel", "📰 Articles"), ("/rancangan-percobaan", "🧪 Design Tools"), ("/regresi", "📈 Regression Tools"),
            ("/panduan", "🧭 Method Guide"), ("/alur-metode", "🗺️ Method Flow"), ("/masukan", "💬 Feedback"), ("/tentang", "ℹ️ About")],
 }
 

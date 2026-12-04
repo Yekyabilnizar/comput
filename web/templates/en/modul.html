@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <p class="crumb"><a href="/">Home</a> › <a href="/belajar">Learn</a> › {{ mod.tahap }} › {{ mod.title }}</p>
-<div class="mod-meta"><span>Module {{ idx }} of {{ total }}</span><span id="mod-state" class="mod-state"></span></div>
+<div class="mod-meta"><span>Module {{ idx }} of {{ total }}</span><span>By <a href="/en/tentang#penulis">{{ author_name }}</a></span><span>Published <time datetime="{{ published }}">{{ published_txt }}</time></span><span id="mod-state" class="mod-state"></span></div>
 
 {% if pras %}<div class="notice info"><span>📌</span><div>Recommended to study first: {% for p in pras %}<a href="/belajar/{{ p.slug }}">{{ p.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</div></div>{% endif %}
 

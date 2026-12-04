@@ -25,7 +25,7 @@ from starlette.responses import FileResponse  # noqa: E402
 from starlette.templating import Jinja2Templates  # noqa: E402
 
 import flows  # noqa: E402
-from web import belajar, metode_extra, core, feedback_web, guide_data, i18n, registry, render  # noqa: E402
+from web import artikel, belajar, metode_extra, core, feedback_web, guide_data, i18n, registry, render  # noqa: E402
 from web.i18n import lang_of  # noqa: E402
 from starlette.responses import HTMLResponse  # noqa: E402
 
@@ -37,6 +37,18 @@ templates.env.filters["en"] = i18n.tr
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")          # mis. https://namadomain.com
 PRIMARY_HOST = os.environ.get("PRIMARY_HOST", "").strip().lower()  # bila diisi, host lain dialihkan permanen ke sini
 CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "").strip()
+AUTHOR_NAME = os.environ.get("AUTHOR_NAME", "").strip() or "Tim GetComput"   # nama asli pengelola/penulis (penting untuk kepercayaan & AdSense)
+AUTHOR_BIO = os.environ.get("AUTHOR_BIO", "").strip()                        # 1-2 kalimat latar belakang penulis
+SITE_LAUNCH = "2026-11-26"      # tanggal terbit awal materi belajar
+POLICY_DATE = "2026-12-04"      # tanggal berlaku kebijakan privasi / syarat (ubah saat isinya diubah)
+BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+
+
+def tgl(iso, en=False):
+    y, m, d = (int(x) for x in iso.split("-"))
+    if en:
+        return date(y, m, d).strftime("%B %-d, %Y")
+    return f"{d} {BULAN[m - 1]} {y}"
 GOATCOUNTER = os.environ.get("GOATCOUNTER_CODE", "").strip().lower()
 if not GOATCOUNTER.replace("-", "").isalnum():
     GOATCOUNTER = ""
@@ -80,7 +92,13 @@ def search_index(lang="id"):
                     ("Alur Metode (flowchart)", "/alur-metode", "flowchart alur langkah analisis tiap metode"),
                     ("Kirim Masukan", "/masukan", "masukan saran bug laporan pertanyaan kesan"),
                     ("Tentang GetComput", "/tentang", "tentang cara membaca hasil catatan metodologi"),
-                    ("Kebijakan Privasi & Penafian", "/privasi", "privasi cookie penafian iklan")]
+                    ("Kebijakan Privasi & Penafian", "/privasi", "privasi cookie penafian iklan"),
+                    ("Artikel dan Studi Kasus", "/artikel", "artikel studi kasus panduan skripsi nilai p ukuran sampel"),
+                    ("Kontak", "/kontak", "kontak hubungi email"),
+                    ("Syarat & Ketentuan", "/syarat", "syarat ketentuan penggunaan hak cipta")]
+    if not en:
+        for a in artikel.ARTICLES:
+            items.append({"t": a["title"], "u": f"/artikel/{a['slug']}", "d": a["ringkas"], "k": "artikel studi kasus panduan " + a["kategori"].lower(), "g": "Artikel › " + a["kategori"]})
     for t, u, d in extra:
         items.append({"t": t, "u": pre + u, "d": d, "k": "", "g": "Information pages" if en else "Halaman informasi"})
     return json.dumps(items, ensure_ascii=False).replace("<", "\\u003c")
@@ -113,7 +131,7 @@ def page(request, name, *, title="", description="", path, hero_title="", hero_l
     ctx.setdefault("hero_photo", HOME_PHOTOS[pk][0])
     ctx.update(site_base=b, title=title, description=description, canonical=b + (p_en if en else path), hero_title=hero_title, hero_lead=hero_lead,
                hero_tags=hero_tags, nav_items=i18n.NAV[lang], active=active if active is not None else path,
-               asset_v=ASSET_V, goatcounter=GOATCOUNTER, adsense=ADSENSE, ga_id=GA_ID, jsonld=ctx.get("jsonld"), request=request,
+               author_name=AUTHOR_NAME, author_bio=AUTHOR_BIO, asset_v=ASSET_V, goatcounter=GOATCOUNTER, adsense=ADSENSE, ga_id=GA_ID, jsonld=ctx.get("jsonld"), request=request,
                lang=lang, ready_en=ready, noindex=(en and not ready), alt_id=b + path,
                alt_en=b + ("/en/" if path == "/" else "/en" + path), qs=("?" + request.url.query) if request.url.query else "")
     tpl = f"en/{name}" if en and os.path.exists(os.path.join(HERE, "templates", "en", name)) else name
@@ -287,11 +305,13 @@ async def learn_module(request):
     own = i18n.loc_method(registry.BY_SLUG.get(mod["slug"]), en) if registry.BY_SLUG.get(mod["slug"]) else None
     prac = i18n.loc_method(registry.BY_SLUG.get(mod["method"]), en) if mod["method"] else None
     ld = json.dumps({"@context": "https://schema.org", "@type": "LearningResource", "name": mod["title"], "inLanguage": lang_of(request), "description": mod["ringkas"],
-                     "learningResourceType": "Learning material" if en else "Materi belajar", "educationalLevel": mod["tahap"]}, ensure_ascii=False)
+                     "learningResourceType": "Learning material" if en else "Materi belajar", "educationalLevel": mod["tahap"],
+                     "datePublished": SITE_LAUNCH, "dateModified": SITE_LAUNCH, "author": {"@type": "Person" if AUTHOR_NAME != "Tim GetComput" else "Organization", "name": AUTHOR_NAME}}, ensure_ascii=False)
     return page(request, "modul.html", key="module", meta_vars={"t": mod["title"], "d": mod["ringkas"]}, ready=mod["slug"] in i18n.EN_MODULES, title=f"Materi: {mod['title']} – Belajar Statistika | GetComput", description=mod["ringkas"],
                 path=f"/belajar/{mod['slug']}", active="/belajar", hero_title=mod["title"], hero_lead=mod["ringkas"], hero_tags=[mod["tahap"]],
                 mod=mod, idx=i + 1, total=len(belajar.ORDER), prev=prev, nxt=nxt, own=own, prac=prac, lk=i18n.loc_lengkap(mod0["slug"], en),
-                pras=[i18n.loc_module_brief(belajar.MODULES[p], en) for p in mod["pra"]], ext=ext, jsonld=ld)
+                pras=[i18n.loc_module_brief(belajar.MODULES[p], en) for p in mod["pra"]], ext=ext, jsonld=ld,
+                published=SITE_LAUNCH, published_txt=tgl(SITE_LAUNCH, en))
 
 
 async def flow_page(request):
@@ -388,13 +408,53 @@ async def api_gen(request):
 async def about(request):
     return page(request, "about.html", key="about", title="Tentang GetComput", description="Tentang GetComput: kalkulator analisis statistika berbahasa Indonesia.",
                 path="/tentang", hero_title="Tentang GetComput", hero_lead="Cara membaca hasil, asumsi perhitungan, dan batasan yang perlu diketahui.",
-                hero_tags=["Panduan membaca hasil"], contact=contact_html(lang_of(request) == "en"), contact_email=CONTACT_EMAIL)
+                hero_tags=["Panduan membaca hasil"], contact=contact_html(lang_of(request) == "en"), contact_email=CONTACT_EMAIL,
+                launch_txt=tgl(SITE_LAUNCH, lang_of(request) == "en"))
 
 
 async def privacy(request):
     return page(request, "privacy.html", key="privacy", title="Kebijakan Privasi & Penafian – GetComput", description="Kebijakan privasi dan penafian GetComput.",
                 path="/privasi", hero_title="Kebijakan Privasi & Penafian", hero_lead="Bagaimana data Anda diperlakukan dan batas tanggung jawab layanan.",
-                contact=contact_html(lang_of(request) == "en"), contact_email=CONTACT_EMAIL, updated=date.today().strftime("%d-%m-%Y"))
+                contact=contact_html(lang_of(request) == "en"), contact_email=CONTACT_EMAIL, updated=tgl(POLICY_DATE, lang_of(request) == "en"))
+
+
+def _art(a):
+    return {**a, "published_txt": tgl(a["published"]), "updated_txt": tgl(a["updated"])}
+
+
+async def article_index(request):
+    arts = [_art(artikel.BY_SLUG[s]) for s in artikel.ORDER]
+    return page(request, "artikel_index.html", key="artikel", title="Artikel Statistika: Studi Kasus dan Panduan Praktis – GetComput",
+                description="Studi kasus analisis data dengan data terbuka dan panduan praktis menulis hasil, menentukan ulangan, dan memahami nilai P.",
+                path="/artikel", hero_title="Artikel dan Studi Kasus", hero_lead="Analisis utuh dari data nyata dan panduan praktis untuk penelitian Anda.",
+                hero_tags=["Studi kasus", "Panduan"], articles=arts)
+
+
+async def article_page(request):
+    a0 = artikel.BY_SLUG.get(request.path_params["slug"])
+    if not a0:
+        return await not_found(request, None)
+    a = _art(a0)
+    b = base_url(request)
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["ringkas"], "inLanguage": "id",
+                     "datePublished": a["published"], "dateModified": a["updated"], "mainEntityOfPage": f"{b}/artikel/{a['slug']}",
+                     "author": {"@type": "Person" if AUTHOR_NAME != "Tim GetComput" else "Organization", "name": AUTHOR_NAME, "url": f"{b}/tentang"},
+                     "publisher": {"@type": "Organization", "name": "GetComput", "logo": {"@type": "ImageObject", "url": f"{b}/static/favicon-192.png"}}},
+                    ensure_ascii=False)
+    lain = [artikel.BY_SLUG[s] for s in artikel.ORDER if s != a["slug"]][:4]
+    return page(request, "artikel.html", key="artikel_page", title=f"{a['title']} – GetComput", description=a["ringkas"], path=f"/artikel/{a['slug']}",
+                active="/artikel", hero_title=a["title"], hero_lead=a["ringkas"], hero_tags=[a["kategori"], f"{a['menit']} menit baca"], a=a, lain=lain, jsonld=ld)
+
+
+async def contact_page(request):
+    return page(request, "kontak.html", key="kontak", title="Kontak – GetComput", description="Cara menghubungi pengelola GetComput untuk pertanyaan, koreksi materi, atau kerja sama.",
+                path="/kontak", hero_title="Kontak", hero_lead="Pertanyaan, koreksi materi, laporan galat, atau kerja sama.", contact_email=CONTACT_EMAIL)
+
+
+async def terms_page(request):
+    return page(request, "syarat.html", key="syarat", title="Syarat & Ketentuan – GetComput", description="Syarat dan ketentuan penggunaan situs GetComput.",
+                path="/syarat", hero_title="Syarat & Ketentuan", hero_lead="Aturan penggunaan materi, alat hitung, dan hak cipta di GetComput.",
+                updated=tgl(POLICY_DATE))
 
 
 async def not_found(request, exc):
@@ -416,6 +476,7 @@ async def robots(request):
 async def sitemap(request):
     b = base_url(request)
     urls = (["/", "/belajar", "/rancangan-percobaan", "/regresi", "/panduan", "/alur-metode", "/masukan", "/tentang", "/privasi"]
+            + ["/artikel", "/kontak", "/syarat"] + [f"/artikel/{s}" for s in artikel.ORDER]
             + [f"/metode/{m['slug']}" for m in registry.METHODS] + [f"/belajar/{s}" for s in belajar.ORDER])
 
     def en_ready(u):
@@ -435,6 +496,8 @@ async def sitemap(request):
                    f'<xhtml:link rel="alternate" hreflang="x-default" href="{b}{u}"/>')
             out.append(f"<url><loc>{b}{u}</loc>{lm}{alt}</url>")
             out.append(f"<url><loc>{b}{ue}</loc>{lm}{alt}</url>")
+        elif u.startswith("/artikel/"):
+            out.append(f"<url><loc>{b}{u}</loc><lastmod>{artikel.BY_SLUG[u.split('/')[-1]]['updated']}</lastmod></url>")
         else:
             out.append(f"<url><loc>{b}{u}</loc>{lm}</url>")
     body = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
@@ -684,6 +747,7 @@ routes = [
     Route("/", home), Route("/rancangan-percobaan", family_page), Route("/regresi", family_page),
     Route("/metode/{slug}", method_page), Route("/belajar", learn_index), Route("/belajar/{slug}", learn_module), Route("/panduan", guide), Route("/alur-metode", flow_page), Route("/masukan", feedback_page),
     Route("/api/feedback", api_feedback, methods=["POST"]), Route("/api/{slug}/gen", api_gen, methods=["POST"]), Route("/tentang", about), Route("/privasi", privacy),
+    Route("/artikel", article_index), Route("/artikel/{slug}", article_page), Route("/kontak", contact_page), Route("/syarat", terms_page),
     Route("/search-index-{lang}.json", search_index_json), Route("/robots.txt", robots), Route("/ads.txt", ads_txt), Route("/sitemap.xml", sitemap), Route("/healthz", healthz),
     Route("/api/parse", api_parse, methods=["POST"]), Route("/api/inspect", api_inspect, methods=["POST"]),
     Route("/api/{slug}/sample", api_sample), Route("/api/{slug}/run", api_run, methods=["POST"]),
