@@ -50,3 +50,11 @@ Menambah modul: tambahkan satu entri di file yang sesuai; urutan jalur mengikuti
 
 ## Konten modul mendalam
 Setiap dari 62 modul di /belajar kini punya tab 📐 Teori (notasi, persamaan LaTeX via KaTeX self-hosted), 🧪 Contoh hitung (angka terverifikasi), dan ❓ FAQ. Isi di web/belajar/teori_*.py (fungsi X). Validasi persamaan: jalankan skrip validasi KaTeX. Mohon tinjau ketepatan materi sebelum dipublikasikan luas.
+
+
+## Persiapan AdSense
+- Isi Environment `AUTHOR_NAME` (nama asli) dan `AUTHOR_BIO` (latar belakang singkat). Nama tampil di Tentang, Kontak, artikel, dan setiap modul; tanpa itu yang tampil "Tim GetComput".
+- `ADSENSE_CLIENT` memasang meta verifikasi, skrip `adsbygoogle.js` langsung di `<head>` (agar terbaca peninjau Google), dan `/ads.txt`.
+- Persetujuan iklan untuk pengunjung EEA/UK/Swiss: aktifkan pesan persetujuan GDPR di AdSense → Privasi & pesan. Banner cookie situs kini hanya mengatur Google Analytics.
+- Paket Render harus berbayar (Starter) agar situs tidak tertidur saat dicek Google.
+- Artikel ada di `web/artikel.py`; halaman Kontak (`/kontak`) dan Syarat & Ketentuan (`/syarat`) ditautkan di footer. Ubah `POLICY_DATE` di `web/main.py` bila isi kebijakan/syarat diubah.

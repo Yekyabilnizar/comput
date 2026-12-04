@@ -15,6 +15,12 @@ services:
         sync: false
       - key: CONTACT_EMAIL     # opsional: tampil di halaman Tentang dan Privasi
         sync: false
+      - key: AUTHOR_NAME       # nama asli pengelola/penulis; tampil di Tentang, Kontak, artikel, dan modul
+        sync: false
+      - key: AUTHOR_BIO        # 1-2 kalimat latar belakang penulis (pendidikan/pengalaman statistika)
+        sync: false
+      - key: ADSENSE_CLIENT    # mis. ca-pub-7815801753925125 (meta verifikasi, skrip iklan, ads.txt)
+        sync: false
       - key: RATE_LIMIT        # opsional: batas perhitungan per IP per menit (bawaan 60)
         value: "60"
       - key: FEEDBACK_TOKEN    # token GitHub (rahasia; isi di dashboard Render, jangan di repo)

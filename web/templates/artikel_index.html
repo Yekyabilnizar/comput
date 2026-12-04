@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="crumb"><a href="/">Beranda</a> › Artikel</p>
+<div class="read-grid"><div class="read-main">
+<section class="prose">
+<p>Studi kasus dengan data terbuka yang bisa Anda ulang sendiri, dan panduan praktis untuk merencanakan, menganalisis, serta melaporkan penelitian. Setiap artikel menautkan materi belajar dan kalkulator yang relevan.</p>
+</section>
+{% for a in articles %}
+<div class="card">
+  <div class="mod-meta"><span>{{ a.kategori }}</span><span>{{ a.menit }} menit baca</span><span>Diperbarui {{ a.updated_txt }}</span></div>
+  <div class="card-title"><a href="/artikel/{{ a.slug }}">{{ a.title }}</a></div>
+  <p>{{ a.ringkas }}</p>
+  <a class="btn sec" href="/artikel/{{ a.slug }}">Baca artikel</a>
+</div>
+{% endfor %}
+</div>
+<aside class="read-side">
+  <div class="side-card"><div class="side-h">Penulis</div><p class="side-p"><b>{{ author_name }}</b></p>{% if author_bio %}<p class="side-p">{{ author_bio }}</p>{% endif %}<p class="side-p"><a href="/tentang#penulis">Tentang penulis</a></p></div>
+  <div class="side-card"><div class="side-h">Tautan cepat</div><ul><li><a href="/belajar">Jalur belajar</a></li><li><a href="/panduan">Panduan memilih metode</a></li><li><a href="/kontak">Kontak</a></li></ul></div>
+</aside>
+</div>
+{% endblock %}

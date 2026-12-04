@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="read-grid"><div class="read-main">
+<section class="prose">
+<h2>Hubungi GetComput</h2>
+<p>Kami senang menerima pertanyaan seputar metode, laporan galat perhitungan, koreksi materi, maupun usulan kerja sama. Pesan biasanya kami balas dalam 2 sampai 3 hari kerja.</p>
+{% if contact_email %}<h2>Email</h2>
+<p><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}
+<h2>Formulir masukan</h2>
+<p>Untuk saran fitur atau laporan masalah pada kalkulator, cara tercepat adalah lewat <a href="/masukan">halaman Masukan</a>. Sertakan nama metode, langkah yang Anda lakukan, dan bila memungkinkan contoh data (tanpa data pribadi) agar masalahnya bisa kami ulang.</p>
+<h2>Yang perlu diketahui</h2>
+<ul>
+<li>Kami tidak menerima jasa pengolahan data skripsi atau tesis berbayar, dan tidak dapat memeriksa seluruh analisis penelitian Anda.</li>
+<li>Untuk pertanyaan metode, jelaskan rancangan percobaan atau struktur data Anda sesingkat mungkin.</li>
+<li>Jangan mengirim data pribadi sensitif. Baca <a href="/privasi">Kebijakan Privasi</a> untuk cara kami memperlakukan pesan Anda.</li>
+</ul>
+<h2>Pengelola situs</h2>
+<p>GetComput dikelola oleh {{ author_name }}{% if author_bio %}. {{ author_bio }}{% else %}.{% endif %}</p>
+</section>
+</div>
+<aside class="read-side">
+  <div class="side-card"><div class="side-h">Tautan cepat</div><ul><li><a href="/tentang">Tentang GetComput</a></li><li><a href="/syarat">Syarat &amp; Ketentuan</a></li><li><a href="/privasi">Kebijakan privasi &amp; penafian</a></li></ul></div>
+</aside>
+</div>
+{% endblock %}
