@@ -401,3 +401,8 @@ ol.refs li{margin:6px 0}
 .gcfam a small{font-weight:500;opacity:.65;font-size:11px}
 .gcfam img{width:16px;height:16px;border-radius:4px;display:block}
 @media (max-width:560px){.gcfam-k,.gcfam a small{display:none}}
+
+/* tautan lewati menu: tersembunyi sampai difokus dengan keyboard */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:10px 16px;border-radius:10px;background:#14223A;color:#fff;font-weight:700;text-decoration:none}
+.skip-link:focus{top:12px;outline:3px solid #C3EE45;outline-offset:2px}
+main:focus{outline:none}

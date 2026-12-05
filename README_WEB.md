@@ -23,6 +23,8 @@ uvicorn web.main:app --reload --port 8000     # buka http://localhost:8000
 ## Menambah metode
 Tambahkan satu entri `M(...)` di `web/registry.py` (isian formulir, fungsi `run_...`, dan teks penjelasan). Halaman, pencarian, sitemap, dan alur metode ikut otomatis.
 
+Setelah mengubah materi, metode, atau halaman statis, jalankan `python tools/update_lastmod.py` lalu commit `web/lastmod.json`. Berkas ini menyimpan tanggal ubah asli tiap halaman untuk sitemap. Bila lupa, halaman yang berubah tetap diberi tanggal deploy, sedangkan halaman lain tidak ikut berubah.
+
 ## Catatan
 - Data pengguna hanya diproses di memori, tidak disimpan.
 - Batas: 3 MB teks / 50.000 baris / 80 kolom; 2 perhitungan serentak; 60 perhitungan per IP per menit (`RATE_LIMIT`).
