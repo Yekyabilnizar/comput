@@ -169,6 +169,30 @@
   {% endfor %}
 </section>
 
+<section class="hx-sec" id="produk">
+  <p class="hx-kicker">{{ 'Our products' if en else 'Produk kami' }}</p>
+  <h2 class="hx-h2">{{ 'Three free tools, one family' if en else 'Tiga alat gratis, satu keluarga' }}</h2>
+  <p class="hx-sub">{{ 'GetComput also builds tools for personal finance and stock analysis, all free and in Indonesian.' if en else 'Selain statistika, GetComput juga punya alat untuk keuangan pribadi dan analisis saham. Semuanya gratis dan berbahasa Indonesia.' }}</p>
+  <div class="hx-prods">
+    {% set prods = [
+      ('getcomput', 'GetComput', '/', 'Statistics', 'Learn statistics and run ANOVA, post-hoc tests, and regression on your own data.', ['62 lessons', n_all ~ ' calculators', 'Automatic interpretation'], 'You are here',
+                    'Statistika', 'Belajar statistika dan jalankan ANOVA, uji lanjut, serta regresi dengan data sendiri.', ['62 modul belajar', n_all ~ ' alat hitung', 'Interpretasi otomatis'], 'Anda di sini'),
+      ('getwise', 'GetWise', 'https://wise.getcomput.com/', 'Personal finance', 'Indonesian finance calculators: income tax (PPh 21), take-home pay, BPJS, mortgage, and investment.', ['PPh 21 TER & take-home pay', 'Mortgage & vehicle loans', 'Deposits & investment'], 'Open GetWise',
+                    'Keuangan pribadi', 'Kalkulator keuangan Indonesia: PPh 21, gaji bersih, BPJS, KPR, dan investasi, dengan panduan lengkap.', ['PPh 21 TER & gaji bersih', 'Simulasi KPR & kendaraan', 'Deposito & investasi'], 'Buka GetWise'),
+      ('getstock', 'GetStock', 'https://stock.getcomput.com/', 'Stock analysis', 'IDX and US stock dashboard: market overview, charts and indicators, screener, fundamentals, and portfolio.', ['IHSG & top movers', 'Charts, MA, RSI, MACD', 'Screener & portfolio'], 'Open GetStock',
+                    'Analisis saham', 'Dasbor saham IDX dan AS: ringkasan pasar, grafik dan indikator, screener, fundamental, dan portofolio.', ['IHSG & top gainers', 'Grafik, MA, RSI, MACD', 'Screener & portofolio'], 'Buka GetStock'),
+    ] %}
+    {% for key, name, href, tg_en, d_en, pts_en, b_en, tg_id, d_id, pts_id, b_id in prods %}
+    <article class="hx-prod p-{{ key }}">
+      <div class="hd"><img src="/static/brand/{{ key }}.svg?v={{ asset_v }}" alt="" width="52" height="52"><div><h3>{{ name }}</h3><span>{{ tg_en if en else tg_id }}</span></div></div>
+      <p>{{ d_en if en else d_id }}</p>
+      <ul>{% for pt in (pts_en if en else pts_id) %}<li>{{ pt }}</li>{% endfor %}</ul>
+      {% if key == 'getcomput' %}<span class="here">✓ {{ b_en if en else b_id }}</span>{% else %}<a class="hx-btn sm go" href="{{ href }}">{{ b_en if en else b_id }} <span class="ar">→</span></a>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
 <section class="hx-cta-band">
   <div>
     <span class="k">{{ 'Get started' if en else 'Mulai sekarang' }}</span>
