@@ -25,7 +25,6 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense }}" crossorigin="anonymous"></script>{% endif %}
 </head>
 <body>
-<div class="gcfam"><div class="gcfam-in"><span class="gcfam-k">{{ 'GetComput family' if lang=='en' else 'Keluarga GetComput' }}</span><a href="/" class="on" aria-current="true"><img src="/static/brand/getcomput.svg?v={{ asset_v }}" alt="">GetComput <small>{{ 'statistics' if lang=='en' else 'statistika' }}</small></a><a href="https://wise.getcomput.com/"><img src="/static/brand/getwise.svg?v={{ asset_v }}" alt="">GetWise <small>{{ 'finance' if lang=='en' else 'keuangan' }}</small></a><a href="https://stock.getcomput.com/"><img src="/static/brand/getstock.svg?v={{ asset_v }}" alt="">GetStock <small>{{ 'stocks' if lang=='en' else 'saham' }}</small></a></div></div>
 <div class="wrap">
 {% block header %}{% set ns = namespace(lab='GetComput') %}{% for href, label in nav_items %}{% if href == active and href != '/' %}{% set ns.lab = label.split(' ', 1)[-1] %}{% endif %}{% endfor %}
 <div class="hx">
@@ -62,9 +61,9 @@
   <a href="/tentang">About</a><a href="/artikel">Articles</a><a href="/kontak">Contact</a><a href="/privasi">Privacy Policy &amp; Disclaimer</a><a href="/syarat">Terms of Use</a><a href="/panduan">Method guide</a><a href="#" onclick="bukaCookie();return false">Cookie settings</a>
   {% else %}GetComput · Belajar statistika dengan alat hitung<br>
   <a href="/tentang">Tentang</a><a href="/artikel">Artikel</a><a href="/kontak">Kontak</a><a href="/privasi">Kebijakan Privasi &amp; Penafian</a><a href="/syarat">Syarat &amp; Ketentuan</a><a href="/panduan">Panduan metode</a><a href="#" onclick="bukaCookie();return false">Pengaturan cookie</a>{% endif %}
-  <div class="fam">{{ 'More from GetComput:' if lang=='en' else 'Produk lain GetComput:' }} <a href="https://wise.getcomput.com/">GetWise</a> {{ '(finance calculators)' if lang=='en' else '(kalkulator keuangan)' }} · <a href="https://stock.getcomput.com/">GetStock</a> {{ '(stock analysis)' if lang=='en' else '(analisis saham)' }}</div>
 </footer>
 </div>
+<div class="gcfam"><div class="gcfam-in"><span class="gcfam-k">{{ 'GetComput family' if lang=='en' else 'Keluarga GetComput' }}</span><a href="/" class="on" aria-current="true"><img src="/static/brand/getcomput.svg?v={{ asset_v }}" alt="">GetComput <small>{{ 'statistics' if lang=='en' else 'statistika' }}</small></a><a href="https://wise.getcomput.com/"><img src="/static/brand/getwise.svg?v={{ asset_v }}" alt="">GetWise <small>{{ 'finance' if lang=='en' else 'keuangan' }}</small></a><a href="https://stock.getcomput.com/"><img src="/static/brand/getstock.svg?v={{ asset_v }}" alt="">GetStock <small>{{ 'stocks' if lang=='en' else 'saham' }}</small></a></div></div>
 <script>window.LANG="{{ lang }}";window.LP="{{ '/en' if lang=='en' else '' }}";</script>
 <script>window.SIDX="/search-index-{{ lang }}.json?v={{ asset_v }}";</script>
 <script src="/static/site.js?v={{ asset_v }}" defer></script>
