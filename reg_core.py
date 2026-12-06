@@ -145,10 +145,18 @@ def _lilliefors_p(z, n_sim=2000, seed=0):
 
 
 def _aux_lm(X, target):
-    """LM = n R^2 dari regresi bantu 'target' pada X (X sudah memuat konstanta)."""
+    """LM = n R^2 dari regresi bantu 'target' pada X (X sudah memuat konstanta).
+
+    R² dihitung lewat lstsq (QR/SVD), bukan pinv(X'X): kolom berskala sangat berbeda (mis. hp⁴ pada uji White)
+    membuat X'X hampir singular, sehingga RSS bisa melebihi TSS dan LM menjadi negatif. R² dibatasi ke [0, 1].
+    """
     o = ols(X, target)
+    X = np.asarray(X, dtype=float)
+    target = np.asarray(target, dtype=float)
+    beta = np.linalg.lstsq(X, target, rcond=None)[0]
+    rss = float(((target - X @ beta) ** 2).sum())
     tss = float(((target - target.mean()) ** 2).sum())
-    r2 = 1 - o["rss"] / tss if tss > 0 else 0.0
+    r2 = min(max(1 - rss / tss, 0.0), 1.0) if tss > 0 else 0.0
     return len(target) * r2, o
 
 
@@ -203,9 +211,13 @@ def run_diagnostics(df, y, xs, intercept=True, alpha=0.05, bg_lags=2):
     lm, _ = _aux_lm(Xc, e ** 2)
     pbp = stats.chi2.sf(lm, kk)
     het_rows.append(["Breusch-Pagan (Koenker)", "Ragam galat homogen", lm, fmt_p(pbp), ok(pbp)])
-    cols = [np.ones(n)] + [Xv[:, j] for j in range(k)]
+    # Variabel dibakukan dulu: ruang kolom {1, x, x·x} tidak berubah (LM tetap sama), tetapi matriksnya jauh lebih stabil
+    # dan pemeriksaan rank di bawah tidak tertipu kolom berskala besar.
+    sd = Xv.std(0)
+    Zv = (Xv - Xv.mean(0)) / np.where(sd > 0, sd, 1.0)
+    cols = [np.ones(n)] + [Zv[:, j] for j in range(k)]
     for i, j in itertools.combinations_with_replacement(range(k), 2):
-        cols.append(Xv[:, i] * Xv[:, j])
+        cols.append(Zv[:, i] * Zv[:, j])
     W = np.column_stack(cols)
     keep = [0]
     for j in range(1, W.shape[1]):
