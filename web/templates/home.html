@@ -159,7 +159,7 @@
   <p class="hx-kicker">{{ 'Catalogue' if en else 'Katalog' }}</p>
   <h2 class="hx-h2">{{ 'Calculator catalogue' if en else 'Katalog alat hitung' }}</h2>
   <p class="hx-sub">{{ 'Already know the material? Open the calculator directly.' if en else 'Sudah paham materinya? Buka alat hitungnya langsung.' }}</p>
-  {% for fam, label in ([('des','🧪 Experimental Design'),('reg','📈 Regression')] if en else [('des','🧪 Rancangan Percobaan'),('reg','📈 Regresi')]) %}
+  {% for fam, label in ([('uji','🧮 Statistical Tests'),('des','🧪 Experimental Design'),('reg','📈 Regression')] if en else [('uji','🧮 Uji Statistik'),('des','🧪 Rancangan Percobaan'),('reg','📈 Regresi')]) %}
     {% for g, items in groups[fam].items() %}
     <p class="hx-catlabel"><b>{{ label }} · {{ g }}</b> · {{ items|length }} {{ 'methods' if en else 'metode' }}</p>
     <div class="grid g3">{% for m in items %}

@@ -164,6 +164,12 @@ def nodes_for(key, family, lang="id"):
                        G["ftest_no"] if en else "Berhenti: perlakuan tidak berbeda nyata."),
                       ("out", G["result"] if en else "Hasil", out)]
             return nodes
+    if family == "uji":
+        if lang == "en":
+            import flows_en as E
+            return E.UJI.get(key, E.GEN["fallback"])
+        if key in UJI:
+            return UJI[key]
     if family == "reg" and key in RE_:
         data, model, est, tests, chk, alt, out = RE_[key]
         en = G is not None
@@ -214,3 +220,40 @@ FLOW_CSS = """<style>
 .stApp .fbr .n {background:#FEE2E2; color:#7F1D1D !important;}
 @media (max-width:640px){.stApp .fbr {grid-template-columns:1fr;}}
 </style>"""
+
+
+# --------------------------------------------------------------------------
+# Uji statistik dasar (keluarga "uji")
+# --------------------------------------------------------------------------
+UJI = {
+    "t1": [("in", "Data", "Satu kolom numerik dan nilai acuan μ₀."), ("chk", "Normalitas", "Data menyebar normal (Shapiro-Wilk)?", "Bila n < 30, pakai Wilcoxon satu sampel."),
+           ("proc", "Statistik uji", "t = (x̄ − μ₀) / (s/√n), df = n − 1."), ("dec", "Sig. < α?", "Tolak H₀: rata-rata berbeda dari μ₀.", "Gagal tolak H₀."),
+           ("out", "Hasil", "t hitung, t tabel, Sig., selang kepercayaan, Cohen's d.")],
+    "t2": [("in", "Data", "Kolom numerik dan kolom kelompok berisi 2 kategori."), ("chk", "Normalitas per kelompok", "Tiap kelompok normal (Shapiro-Wilk)?", "Pakai uji Mann-Whitney."),
+           ("chk", "Homogenitas ragam", "Uji Levene tidak signifikan?", "Baca baris Welch (ragam tidak sama)."),
+           ("proc", "Statistik uji", "t = (x̄₁ − x̄₂) / galat baku selisih."), ("dec", "Sig. < α?", "Tolak H₀: rata-rata kedua kelompok berbeda.", "Gagal tolak H₀."),
+           ("out", "Hasil", "Statistik kelompok, uji Levene, tabel uji t, Cohen's d.")],
+    "tp": [("in", "Data", "Dua kolom numerik berpasangan (mis. pretest dan posttest)."), ("proc", "Selisih", "d = pengukuran 2 − pengukuran 1 untuk tiap subjek."),
+           ("chk", "Normalitas selisih", "Selisih menyebar normal?", "Pakai uji Wilcoxon bertanda."), ("proc", "Statistik uji", "t = d̄ / (s_d/√n), df = n − 1."),
+           ("dec", "Sig. < α?", "Tolak H₀: ada perubahan yang nyata.", "Gagal tolak H₀."), ("out", "Hasil", "Rata-rata selisih, selang kepercayaan, t, Sig., Cohen's dz.")],
+    "mw": [("in", "Data", "Kolom numerik/ordinal dan kolom kelompok berisi 2 kategori."), ("proc", "Peringkat", "Semua data diberi peringkat bersama (nilai kembar = rata-rata peringkat)."),
+           ("proc", "Statistik uji", "U dari jumlah peringkat, Z dengan koreksi ties, Exact Sig. bila sampel kecil."),
+           ("dec", "Sig. < α?", "Tolak H₀: kedua kelompok berbeda.", "Gagal tolak H₀."), ("out", "Hasil", "Tabel peringkat, U, W, Z, Sig., besar efek r.")],
+    "kor": [("in", "Data", "Dua atau lebih kolom numerik."), ("chk", "Pilih metode", "Data normal dan hubungan linear?", "Pakai Spearman atau Kendall."),
+            ("proc", "Koefisien", "Hitung r (Pearson), ρ (Spearman), atau τ (Kendall) untuk tiap pasangan."),
+            ("dec", "Sig. < α?", "Korelasi signifikan; baca arah dan kekuatannya.", "Tidak ada korelasi yang signifikan."),
+            ("out", "Hasil", "Tabel per pasangan, r tabel, matriks korelasi, diagram pencar.")],
+    "chi": [("in", "Data", "Dua kolom kategorik (atau tabel ringkas dengan kolom frekuensi)."), ("proc", "Tabel silang", "Frekuensi observasi dan frekuensi harapan tiap sel."),
+            ("chk", "Syarat frekuensi harapan", "Sel dengan harapan < 5 maksimal 20%?", "Tabel 2×2: uji eksak Fisher; lainnya: gabungkan kategori."),
+            ("dec", "Sig. < α?", "Tolak H₀: kedua variabel berhubungan.", "Gagal tolak H₀: saling bebas."), ("out", "Hasil", "χ², df, Sig., Cramér's V, persentase baris.")],
+    "norm": [("in", "Data", "Satu atau lebih kolom numerik, opsional per kelompok."), ("proc", "Uji formal", "Kolmogorov-Smirnov (Lilliefors) dan Shapiro-Wilk."),
+             ("proc", "Bentuk sebaran", "Skewness, kurtosis, dan nilai z-nya; Q-Q plot dan histogram."),
+             ("dec", "Sig. ≥ α?", "Data normal: lanjut ke uji parametrik.", "Tidak normal: transformasi atau uji nonparametrik."),
+             ("out", "Hasil", "Tabel uji normalitas, statistik bentuk sebaran, grafik.")],
+    "valrel": [("in", "Data", "Satu kolom per butir kuesioner, satu baris per responden."), ("proc", "Validitas", "Korelasi tiap butir dengan skor total → r hitung vs r tabel."),
+               ("dec", "Semua butir valid?", "Lanjut ke reliabilitas.", "Perbaiki atau keluarkan butir tidak valid, lalu uji ulang."),
+               ("proc", "Reliabilitas", "Cronbach's alpha dan alpha jika butir dihapus."), ("out", "Hasil", "Tabel validitas, statistik reliabilitas, statistik butir-total.")],
+    "n": [("in", "Parameter", "N populasi, batas galat e, proporsi p, ukuran efek d, power, r."), ("proc", "Survei", "Slovin, Lemeshow/Cochran, Krejcie-Morgan."),
+          ("proc", "Uji hipotesis", "Analisis power uji t (t nonsentral) dan uji korelasi (transformasi Fisher z)."),
+          ("out", "Hasil", "Ukuran sampel minimum tiap rumus, dibulatkan ke atas, dan kurva power.")],
+}

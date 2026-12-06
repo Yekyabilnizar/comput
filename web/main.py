@@ -264,9 +264,9 @@ def _home_stages():
 
 
 async def home(request):
-    g = {f: i18n.loc_groups(registry.groups(f), lang_of(request) == "en") for f in (registry.FAM_DES, registry.FAM_REG)}
+    g = {f: i18n.loc_groups(registry.groups(f), lang_of(request) == "en") for f in (registry.FAM_DES, registry.FAM_REG, registry.FAM_UJI)}
     n_des = sum(len(v) for v in g["des"].values())
-    n_reg = sum(len(v) for v in g["reg"].values())
+    n_reg = sum(len(v) for v in g["reg"].values()) + sum(len(v) for v in g["uji"].values())
     return page(request, "home.html", key="home", title="GetComput – Belajar Statistika & Kalkulator ANOVA, Regresi",
                 description="Belajar statistika berbahasa Indonesia: 62 modul dengan persamaan, contoh hitung, dan latihan, dari dasar, rancangan percobaan, sampai regresi lanjutan. "
                             "Dilengkapi alat hitung ANOVA, uji lanjut, dan regresi untuk berlatih.",
@@ -296,10 +296,12 @@ def home_ld(request):
 
 async def family_page(request):
     path = request.url.path.rstrip("/")
-    fam = registry.FAM_DES if path == "/rancangan-percobaan" else registry.FAM_REG
+    fam = {"/rancangan-percobaan": registry.FAM_DES, "/uji-statistik": registry.FAM_UJI}.get(path, registry.FAM_REG)
     name = (i18n.FAM_NAME_EN if lang_of(request) == "en" else registry.FAM_NAME)[fam]
-    lead = ("Analisis ragam untuk percobaan terkontrol: dari RAL dan RAK sampai rancangan lanjutan." if fam == registry.FAM_DES
-            else "Dari regresi linear berganda sampai model untuk data biner, cacahan, dan respon positif.")
+    lead = {registry.FAM_DES: "Analisis ragam untuk percobaan terkontrol: dari RAL dan RAK sampai rancangan lanjutan.",
+            registry.FAM_REG: "Dari regresi linear berganda sampai model untuk data biner, cacahan, dan respon positif.",
+            registry.FAM_UJI: "Kalkulator uji statistik untuk skripsi: uji t, Mann-Whitney, chi-square, korelasi, uji normalitas, "
+                              "validitas dan reliabilitas, serta ukuran sampel, lengkap dengan interpretasi otomatis."}[fam]
     return page(request, "catalog.html", key=f"family_{fam}", title=f"{name} – GetComput", description=lead, path=path, hero_title=name, hero_lead=lead,
                 groups=i18n.loc_groups(registry.groups(fam), lang_of(request) == "en"), fam_name=name)
 
@@ -731,9 +733,10 @@ async def _compute(request, slug):
     request.state.body = body
     alpha = body.get("alpha", 0.05)
     alpha = alpha if alpha in ALPHAS else 0.05
-    df = await run_in_threadpool(core.parse_table, body.get("csv"))
+    df = core.pd.DataFrame() if m.get("nodata") else await run_in_threadpool(core.parse_table, body.get("csv"))
     request.state.df = df
     params = clean_params(m, df, body.get("params"))
+    params["_lang"] = "en" if body.get("lang") == "en" else "id"
     opts = body.get("opts") if isinstance(body.get("opts"), dict) else {}
 
     def job():
@@ -794,7 +797,7 @@ async def api_xlsx(request):
     try:
         _, sheets = await _compute(request, request.path_params["slug"])
         en = request.state.body.get("lang") == "en"
-        if isinstance(sheets, dict) and not any(str(k).lower().startswith("data") for k in sheets):
+        if isinstance(sheets, dict) and not request.state.df.empty and not any(str(k).lower().startswith("data") for k in sheets):
             sheets = {("Input data" if en else "Data masukan"): request.state.df.reset_index(drop=True), **sheets}
         if isinstance(sheets, dict):
             sheets = {**{k: v for k, v in sheets.items() if str(k).lower().startswith("data")}, **{k: v for k, v in sheets.items() if not str(k).lower().startswith("data")}}
@@ -839,7 +842,7 @@ class Guard:
 
 
 routes = [
-    Route("/", home), Route("/rancangan-percobaan", family_page), Route("/regresi", family_page),
+    Route("/", home), Route("/rancangan-percobaan", family_page), Route("/regresi", family_page), Route("/uji-statistik", family_page),
     Route("/metode/{slug}", method_page), Route("/belajar", learn_index), Route("/belajar/{slug}", learn_module), Route("/panduan", guide), Route("/alur-metode", flow_page), Route("/masukan", feedback_page),
     Route("/api/feedback", api_feedback, methods=["POST"]), Route("/api/{slug}/gen", api_gen, methods=["POST"]), Route("/tentang", about), Route("/privasi", privacy),
     Route("/artikel", article_index), Route("/artikel/{slug}", article_page), Route("/kontak", contact_page), Route("/syarat", terms_page),

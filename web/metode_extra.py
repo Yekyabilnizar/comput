@@ -19,7 +19,7 @@ def X(slug, kasus, data, baca, salah, lapor, faq):
 
 def _load():
     import importlib
-    for name in ("metode_extra_des", "metode_extra_reg1", "metode_extra_reg2", "metode_extra_reg3"):
+    for name in ("metode_extra_des", "metode_extra_reg1", "metode_extra_reg2", "metode_extra_reg3", "metode_extra_uji"):
         try:
             importlib.import_module(f"{__package__}.{name}" if __package__ else name)
         except ModuleNotFoundError as e:

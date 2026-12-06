@@ -32,7 +32,7 @@ Setelah mengubah materi, metode, atau halaman statis, jalankan `python tools/upd
 
 
 ## Cakupan (sama dengan aplikasi Streamlit)
-52 metode: 18 rancangan percobaan dan 34 regresi, ditambah halaman Panduan Metode (tabel situasi → metode), Alur Metode (flowchart), Masukan, Tentang, dan Privasi.
+52 metode: 18 rancangan percobaan dan 34 regresi (ditambah 9 kalkulator uji statistik di bawah), ditambah halaman Panduan Metode (tabel situasi → metode), Alur Metode (flowchart), Masukan, Tentang, dan Privasi.
 Fitur hasil: uji lanjut dapat diganti setelah hasil muncul (BNT, DMRT, Tukey, Scheffé, Dunnett + pilihan kontrol), batang galat SD/SE, kalkulator prediksi regresi, input manual di tabel, pembangkit rancangan (CCD/Box-Behnken, faktorial pecahan), unduh Excel.
 
 ## Menu Masukan (disimpan di repo GitHub privat)
@@ -60,3 +60,10 @@ Setiap dari 62 modul di /belajar kini punya tab 📐 Teori (notasi, persamaan La
 - Persetujuan iklan untuk pengunjung EEA/UK/Swiss: aktifkan pesan persetujuan GDPR di AdSense → Privasi & pesan. Banner cookie situs kini hanya mengatur Google Analytics.
 - Paket Render harus berbayar (Starter) agar situs tidak tertidur saat dicek Google.
 - Artikel ada di `web/artikel.py`; halaman Kontak (`/kontak`) dan Syarat & Ketentuan (`/syarat`) ditautkan di footer. Ubah `POLICY_DATE` di `web/main.py` bila isi kebijakan/syarat diubah.
+
+
+## Uji statistik dasar (/uji-statistik)
+9 kalkulator yang paling sering dipakai untuk skripsi: uji t satu sampel, uji t sampel independen (Levene + Welch), uji t berpasangan, Mann-Whitney, korelasi Pearson/Spearman/Kendall, chi-square (Yates, Fisher, Cramér's V), uji normalitas (Shapiro-Wilk + Kolmogorov-Smirnov Lilliefors), validitas & reliabilitas (r hitung vs r tabel, Cronbach's alpha), dan ukuran sampel (Slovin, Lemeshow, Cochran, Krejcie-Morgan, analisis power).
+- Mesin hitung: `uji_engine.py` (numpy/scipy, teks hasil dua bahasa lewat parameter `en`).
+- Definisi halaman: `web/registry_uji.py` (keluarga `uji`); panduan halaman di `web/metode_extra_uji.py` dan `web/i18n_data/metode_extra_en_uji.py`; terjemahan metadata di `web/i18n_data/m_uji.py`.
+- Metode dengan `nodata=True` (ukuran sampel) menyembunyikan bagian data dan hanya menampilkan isian parameter.

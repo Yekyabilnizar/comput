@@ -17,7 +17,7 @@ STORE = os.path.join(HERE, "lastmod.json")
 TPL = os.path.join(HERE, "templates")
 
 # halaman statis -> template + data tambahan yang ikut tampil
-STATIC = {"/": "home.html", "/belajar": "belajar.html", "/rancangan-percobaan": "catalog.html", "/regresi": "catalog.html",
+STATIC = {"/": "home.html", "/belajar": "belajar.html", "/rancangan-percobaan": "catalog.html", "/regresi": "catalog.html", "/uji-statistik": "catalog.html",
           "/panduan": "guide.html", "/alur-metode": "flow.html", "/masukan": "feedback.html", "/tentang": "about.html",
           "/privasi": "privacy.html", "/artikel": "artikel_index.html", "/kontak": "kontak.html", "/syarat": "syarat.html"}
 
@@ -25,7 +25,7 @@ STATIC = {"/": "home.html", "/belajar": "belajar.html", "/rancangan-percobaan": 
 def all_urls():
     """Semua URL kanonis per bagian sitemap (Indonesia) + daftar halaman yang terjemahan Inggrisnya siap (tanpa awalan /en)."""
     from web import artikel, belajar, i18n, registry
-    static = ["/", "/belajar", "/rancangan-percobaan", "/regresi", "/panduan", "/alur-metode", "/masukan", "/tentang", "/privasi", "/artikel", "/kontak", "/syarat"]
+    static = ["/", "/belajar", "/rancangan-percobaan", "/regresi", "/uji-statistik", "/panduan", "/alur-metode", "/masukan", "/tentang", "/privasi", "/artikel", "/kontak", "/syarat"]
     parts = {"halaman": static, "alat": [f"/metode/{m['slug']}" for m in registry.METHODS],
              "belajar": [f"/belajar/{s}" for s in belajar.ORDER], "artikel": [f"/artikel/{s}" for s in artikel.ORDER]}
 
@@ -87,7 +87,7 @@ def page_hash(u):
     extra = None
     if p == "/belajar":
         extra = [(s, belajar.MODULES[s]["title"]) for s in belajar.ORDER]
-    elif p in ("/", "/rancangan-percobaan", "/regresi"):
+    elif p in ("/", "/rancangan-percobaan", "/regresi", "/uji-statistik"):
         extra = [(m["slug"], m["title"], m["desc"]) for m in registry.METHODS]
     elif p == "/panduan":
         extra = guide_data.rows("en" if en else "id")

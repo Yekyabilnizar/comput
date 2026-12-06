@@ -6,7 +6,7 @@ def XE(slug, kasus, data, baca, salah, lapor, faq):
     EXTRA_EN[slug] = dict(kasus=kasus, data=list(data), baca=list(baca), salah=list(salah), lapor=lapor, faq=list(faq))
 
 
-for _n in ("des", "reg1", "reg2", "reg3"):
+for _n in ("des", "reg1", "reg2", "reg3", "uji"):
     try:
         __import__(f"{__name__.rsplit('.', 1)[0]}.metode_extra_en_{_n}")
     except ModuleNotFoundError as e:
