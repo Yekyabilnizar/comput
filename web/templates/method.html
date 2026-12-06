@@ -60,6 +60,7 @@
 <aside class="read-side">
   {% if module %}<div class="side-card"><div class="side-h">Pelajari teorinya</div><p class="side-p">Konsep, penurunan rumus, dua contoh hitung, dan soal latihan berkunci.</p><a class="btn pri side-btn" href="/belajar/{{ module.slug }}">🎓 Buka modul</a></div>{% endif %}
   <div class="side-card side-toc"><div class="side-h">Kalkulator ini</div><ul><li>{% if m.nodata %}<a href="#form-panel">1. Isi parameter</a>{% else %}<a href="#alat">1. Masukkan data</a>{% endif %}</li><li><a href="#panduan-metode">Panduan & contoh pelaporan</a></li><li><a href="#alur">Alur metode</a></li></ul></div>
+  {% if guides %}<div class="side-card"><div class="side-h">Panduan terkait</div><ul>{% for g in guides %}<li><a href="/artikel/{{ g.slug }}">{{ g.title }}</a></li>{% endfor %}</ul><a class="side-next" href="/artikel">Semua artikel →</a></div>{% endif %}
   {% if related %}<div class="side-card"><div class="side-h">Metode terkait</div><ul>{% for r in related %}<li><a href="/metode/{{ r.slug }}">{{ r.title }}</a></li>{% endfor %}</ul><a class="side-next" href="/{{ fam_path }}">Semua metode →</a></div>{% endif %}
 </aside>
 </div>
