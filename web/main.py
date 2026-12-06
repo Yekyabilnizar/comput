@@ -325,7 +325,7 @@ async def method_page(request):
                 description=f"{m['desc']} Hitung online: tabel hasil, uji asumsi, grafik, dan interpretasi otomatis.", path=path, active="/" + registry.FAM_PATH[m["family"]],
                 hero_title=m["title"], hero_lead=m["desc"], hero_tags=m["tags"], m=m, fam_name=(i18n.FAM_NAME_EN if lang_of(request) == "en" else registry.FAM_NAME)[m["family"]],
                 fam_path=registry.FAM_PATH[m["family"]], related=related, spec=spec, flow=flow, jsonld=ld, module=mod_, hero_photo=None,
-                ext=i18n.loc_extra(m["slug"], en))
+                ext=i18n.loc_extra(m["slug"], en), guides=[] if en else artikel.for_path(path))
 
 
 async def guide(request):
@@ -493,7 +493,7 @@ def _art(a):
 async def article_index(request):
     arts = [_art(artikel.BY_SLUG[s]) for s in artikel.ORDER]
     return page(request, "artikel_index.html", key="artikel", title="Artikel Statistika: Studi Kasus dan Panduan Praktis – GetComput",
-                description="Studi kasus analisis data dengan data terbuka dan panduan praktis menulis hasil, menentukan ulangan, dan memahami nilai P.",
+                description="Studi kasus analisis data dengan data terbuka dan panduan skripsi: uji normalitas, uji t, chi-square, korelasi, validitas kuesioner, rumus Slovin, dan uji asumsi regresi.",
                 path="/artikel", hero_title="Artikel dan Studi Kasus", hero_lead="Analisis utuh dari data nyata dan panduan praktis untuk penelitian Anda.",
                 hero_tags=["Studi kasus", "Panduan"], articles=arts)
 

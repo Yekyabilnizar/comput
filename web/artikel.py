@@ -337,6 +337,19 @@ A("cara-menulis-hasil-analisis-statistik-di-skripsi",
 <p class="cap">Rujukan: American Psychological Association (2020). <i>Publication Manual of the APA</i> (7th ed.), bab tentang pelaporan statistik. Gomez, K. A. &amp; Gomez, A. A. (1984). <i>Statistical Procedures for Agricultural Research</i>, bab tentang penyajian hasil.</p>
 """)
 
+# Seri panduan skripsi (berkas terpisah agar artikel.py tetap mudah dibaca).
+from web import artikel_skripsi  # noqa: E402
+
+for _args in artikel_skripsi.ITEMS:
+    A(*_args)
+
 BY_SLUG = {a["slug"]: a for a in ARTICLES}
 # Urutan tampil di indeks: terbaru dulu (bila tanggal sama, urutan penulisan dipertahankan).
 ORDER = [a["slug"] for a in sorted(ARTICLES, key=lambda a: a["published"], reverse=True)]
+
+
+def for_path(path, limit=3):
+    """Artikel yang menautkan `path` (mis. /metode/uji-normalitas), terbaru dulu; untuk kartu "Panduan terkait"."""
+    href = f'href="{path}"'
+    hits = [BY_SLUG[s] for s in ORDER if href in BY_SLUG[s]["body"] or any(u == path for u, _ in BY_SLUG[s]["terkait"])]
+    return hits[:limit]
