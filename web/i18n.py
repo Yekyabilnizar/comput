@@ -9,19 +9,19 @@ Cara kerja:
 import re
 
 # halaman statis yang isinya sudah sepenuhnya Inggris (tanpa data dari registry/modul)
-READY_PATHS = {"/", "/rancangan-percobaan", "/regresi", "/panduan", "/alur-metode", "/masukan", "/tentang", "/privasi"}
+READY_PATHS = {"/", "/rancangan-percobaan", "/regresi", "/uji-statistik", "/panduan", "/alur-metode", "/masukan", "/tentang", "/privasi"}
 from .i18n_data import METHODS_EN as _ME  # noqa: E402
 EN_METHODS = set(_ME)  # slug metode yang sudah punya terjemahan lengkap
 EN_MODULES = set()     # diisi otomatis dari i18n_data.mods (lihat bawah berkas)
 
 NAV = {
-    "id": [("/", "🏠 Beranda"), ("/belajar", "🎓 Belajar"), ("/artikel", "📰 Artikel"), ("/rancangan-percobaan", "🧪 Alat Rancangan"), ("/regresi", "📈 Alat Regresi"),
+    "id": [("/", "🏠 Beranda"), ("/belajar", "🎓 Belajar"), ("/artikel", "📰 Artikel"), ("/rancangan-percobaan", "🧪 Alat Rancangan"), ("/regresi", "📈 Alat Regresi"), ("/uji-statistik", "🧮 Uji Statistik"),
            ("/panduan", "🧭 Panduan Metode"), ("/alur-metode", "🗺️ Alur Metode"), ("/masukan", "💬 Masukan"), ("/tentang", "ℹ️ Tentang")],
-    "en": [("/", "🏠 Home"), ("/belajar", "🎓 Learn"), ("/artikel", "📰 Articles"), ("/rancangan-percobaan", "🧪 Design Tools"), ("/regresi", "📈 Regression Tools"),
+    "en": [("/", "🏠 Home"), ("/belajar", "🎓 Learn"), ("/artikel", "📰 Articles"), ("/rancangan-percobaan", "🧪 Design Tools"), ("/regresi", "📈 Regression Tools"), ("/uji-statistik", "🧮 Statistical Tests"),
            ("/panduan", "🧭 Method Guide"), ("/alur-metode", "🗺️ Method Flow"), ("/masukan", "💬 Feedback"), ("/tentang", "ℹ️ About")],
 }
 
-FAM_NAME_EN = {"des": "Experimental Design", "reg": "Regression"}
+FAM_NAME_EN = {"des": "Experimental Design", "reg": "Regression", "uji": "Statistical Tests"}
 
 # Metadata halaman berbahasa Inggris (kunci = nama halaman). {x} diisi dari argumen meta_vars.
 META_EN = {
@@ -43,6 +43,11 @@ META_EN = {
         description="From multiple linear regression to models for binary, count, and positive responses.",
         hero_title="Regression",
         hero_lead="From multiple linear regression to models for binary, count, and positive responses."),
+    "family_uji": dict(
+        title="Statistical Test Calculators – GetComput",
+        description="Statistical test calculators: t tests, Mann-Whitney, chi-square, correlation, normality, validity and reliability, and sample size, with automatic interpretation.",
+        hero_title="Statistical Tests",
+        hero_lead="Statistical test calculators: t tests, Mann-Whitney, chi-square, correlation, normality, validity and reliability, and sample size, with automatic interpretation."),
     "method": dict(
         title="{t} – Online Calculator | GetComput",
         description="{d} Calculate online: result tables, assumption tests, charts, and automatic interpretation."),
@@ -147,6 +152,8 @@ TR_EN = {
     "Rancangan Lingkungan": "Environmental Designs", "Rancangan Perlakuan": "Treatment Designs",
     "Robust & Nonparametrik": "Robust & Nonparametric", "Seleksi & Regularisasi": "Selection & Regularisation",
     "Dasar statistika": "Statistics basics",
+    "Uji Beda Rata-rata": "Comparing Means", "Hubungan & Asosiasi": "Relationships & Association",
+    "Uji Prasyarat & Instrumen": "Assumption & Instrument Tests", "Perencanaan Penelitian": "Research Planning",
     "Tahap 1 · Dasar statistika": "Stage 1 · Statistics basics", "Tahap 2 · Rancangan percobaan": "Stage 2 · Experimental design",
     "Tahap 3 · Regresi": "Stage 3 · Regression",
 }

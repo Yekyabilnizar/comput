@@ -57,7 +57,8 @@ def parse_table(text):
         raise InputError("Nama kolom ada yang kembar. Beri nama berbeda pada tiap kolom.")
     df = df.dropna(how="all")
     df = df.loc[:, [c for c in df.columns if not (df[c].astype(str).str.strip() == "").all()]]
-    if df.shape[1] < 2:
+    if df.shape[1] < 2 and not (df.shape[1] == 1 and pd.api.types.is_numeric_dtype(_to_numeric_if_possible(df.iloc[:, 0]))):
+        # satu kolom hanya diterima bila isinya angka (mis. uji normalitas / uji t satu sampel)
         raise InputError("Data minimal memiliki 2 kolom. Periksa pemisah kolom (tab, koma, atau titik koma).")
     if df.shape[0] < 3:
         raise InputError("Data minimal memiliki 3 baris pengamatan.")

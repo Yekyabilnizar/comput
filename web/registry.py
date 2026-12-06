@@ -15,10 +15,11 @@ import reg_core as rc  # noqa: E402
 import reg_models1 as r1  # noqa: E402
 import reg_samples as rs  # noqa: E402
 import stats_engine as se  # noqa: E402
+import uji_engine as ue  # noqa: E402
 
-FAM_DES, FAM_REG = "des", "reg"
-FAM_NAME = {FAM_DES: "Rancangan Percobaan", FAM_REG: "Regresi"}
-FAM_PATH = {FAM_DES: "rancangan-percobaan", FAM_REG: "regresi"}
+FAM_DES, FAM_REG, FAM_UJI = "des", "reg", "uji"
+FAM_NAME = {FAM_DES: "Rancangan Percobaan", FAM_REG: "Regresi", FAM_UJI: "Uji Statistik"}
+FAM_PATH = {FAM_DES: "rancangan-percobaan", FAM_REG: "regresi", FAM_UJI: "uji-statistik"}
 
 
 # ---------------------------------------------------------------- isian formulir
@@ -355,6 +356,7 @@ import json as _json  # noqa: E402
 
 META = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "meta.json"), encoding="utf-8"))
 from . import registry_more  # noqa: E402,F401
+from . import registry_uji  # noqa: E402
 
 _ORDER = {}
 for _fam, _k in ((FAM_DES, "des"), (FAM_REG, "reg")):
@@ -362,13 +364,15 @@ for _fam, _k in ((FAM_DES, "des"), (FAM_REG, "reg")):
     _order = _legacy + [it["key"] for gs in META[_k].values() for it in gs]
     for _i, _key in enumerate(_order):
         _ORDER[(_fam, _key)] = _i
-GROUP_ORDER = {FAM_DES: ["Rancangan Dasar"] + list(META["des"].keys()), FAM_REG: list(META["reg"].keys())}
+GROUP_ORDER = {FAM_DES: ["Rancangan Dasar"] + list(META["des"].keys()), FAM_REG: list(META["reg"].keys()), FAM_UJI: registry_uji.GROUPS}
 _LABEL = {(f, it["key"]): it["label"] for f, k in ((FAM_DES, "des"), (FAM_REG, "reg")) for gs in META[k].values() for it in gs}
 for _m in METHODS:
     _m.setdefault("gen", None)
+    _m.setdefault("nodata", False)
     _m["title"] = _LABEL.get((_m["family"], _m["key"]), _m["title"])
     _m["label"] = _m["title"]
-METHODS.sort(key=lambda m: (m["family"], GROUP_ORDER[m["family"]].index(m["group"]), _ORDER.get((m["family"], m["key"]), 999)))
+_FAM_ORDER = [FAM_DES, FAM_REG, FAM_UJI]
+METHODS.sort(key=lambda m: (_FAM_ORDER.index(m["family"]), GROUP_ORDER[m["family"]].index(m["group"]), _ORDER.get((m["family"], m["key"]), 999)))
 
 BY_SLUG = {m["slug"]: m for m in METHODS}
 BY_KEY = {(m["family"], m["key"]): m for m in METHODS}
@@ -384,4 +388,4 @@ def groups(family):
 
 def sample_df(m):
     src, kind = m["sample"]
-    return {"se": se.sample_data, "de": de.sample_design, "rs": rs.sample_reg}[src](kind)
+    return {"se": se.sample_data, "de": de.sample_design, "rs": rs.sample_reg, "uj": ue.sample_uji}[src](kind)

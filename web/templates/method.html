@@ -3,7 +3,7 @@
 <p class="crumb"><a href="/">Beranda</a> › <a href="/{{ fam_path }}">{{ fam_name }}</a> › {{ m.group }} › {{ m.title }}</p>
 
 {% if module %}<div class="notice info learn-link"><span>🎓</span><div>Belum paham konsepnya? Baca dulu modul belajar: <a href="/belajar/{{ module.slug }}"><b>{{ module.title }}</b></a>, lalu kembali untuk berlatih di sini.</div></div>{% endif %}
-<section class="panel" id="alat" aria-label="Alat analisis">
+<section class="panel" id="alat"{% if m.nodata %} hidden{% endif %} aria-label="Alat analisis">
   <h3 class="step"><i>1</i> Masukkan data</h3>
   <div class="src-tabs" role="tablist">
     <button type="button" class="on" data-src="sample">📚 Data contoh</button>
@@ -22,7 +22,7 @@
 </section>
 
 <section class="panel" id="form-panel" hidden>
-  <h3 class="step"><i>2</i> Pilih kolom dan pengaturan</h3>
+  <h3 class="step">{% if m.nodata %}<i>1</i> Isi parameter{% else %}<i>2</i> Pilih kolom dan pengaturan{% endif %}</h3>
   <div id="fields" class="fields"></div>
   <div class="fields" style="margin-top:16px"><div class="fld"><label class="l" for="alpha">Taraf nyata (α)</label>
     <select id="alpha"><option value="0.01">α = 0,01</option><option value="0.05" selected>α = 0,05</option><option value="0.10">α = 0,10</option></select></div></div>
@@ -59,7 +59,7 @@
 </div>
 <aside class="read-side">
   {% if module %}<div class="side-card"><div class="side-h">Pelajari teorinya</div><p class="side-p">Konsep, penurunan rumus, dua contoh hitung, dan soal latihan berkunci.</p><a class="btn pri side-btn" href="/belajar/{{ module.slug }}">🎓 Buka modul</a></div>{% endif %}
-  <div class="side-card side-toc"><div class="side-h">Kalkulator ini</div><ul><li><a href="#alat">1. Masukkan data</a></li><li><a href="#panduan-metode">Panduan & contoh pelaporan</a></li><li><a href="#alur">Alur metode</a></li></ul></div>
+  <div class="side-card side-toc"><div class="side-h">Kalkulator ini</div><ul><li>{% if m.nodata %}<a href="#form-panel">1. Isi parameter</a>{% else %}<a href="#alat">1. Masukkan data</a>{% endif %}</li><li><a href="#panduan-metode">Panduan & contoh pelaporan</a></li><li><a href="#alur">Alur metode</a></li></ul></div>
   {% if related %}<div class="side-card"><div class="side-h">Metode terkait</div><ul>{% for r in related %}<li><a href="/metode/{{ r.slug }}">{{ r.title }}</a></li>{% endfor %}</ul><a class="side-next" href="/{{ fam_path }}">Semua metode →</a></div>{% endif %}
 </aside>
 </div>
