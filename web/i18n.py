@@ -26,7 +26,7 @@ FAM_NAME_EN = {"des": "Experimental Design", "reg": "Regression", "uji": "Statis
 # Metadata halaman berbahasa Inggris (kunci = nama halaman). {x} diisi dari argumen meta_vars.
 META_EN = {
     "home": dict(
-        title="GetComput – Learn Statistics Online with Built-in Calculators (ANOVA, Experimental Design, Regression)",
+        title="GetComput – Learn Statistics with ANOVA & Regression Tools",
         description="Learn statistics step by step: 62 modules with equations, worked examples, and practice, from the basics through experimental design to advanced regression. "
                     "Includes calculators for ANOVA, post-hoc tests, and regression.",
         hero_title="Learn statistics, then practise it",
@@ -82,7 +82,7 @@ META_EN = {
         hero_title="About GetComput", hero_lead="How to read the results, calculation assumptions, and limitations to be aware of.",
         hero_tags=["Guide to reading results"]),
     "privacy": dict(
-        title="Privacy Policy & Disclaimer – GetComput", description="GetComput privacy policy and disclaimer.",
+        title="Privacy Policy & Disclaimer – GetComput", description="What data GetComput stores, how cookies and ads work, and the limits of responsibility for statistical results.",
         hero_title="Privacy Policy & Disclaimer", hero_lead="How your data is handled and the limits of the service's liability."),
     "notfound": dict(
         title="Page not found – GetComput", description="Page not found.",
