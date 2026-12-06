@@ -25,7 +25,7 @@ from starlette.responses import FileResponse  # noqa: E402
 from starlette.templating import Jinja2Templates  # noqa: E402
 
 import flows  # noqa: E402
-from web import artikel, belajar, metode_extra, core, feedback_web, guide_data, i18n, registry, render  # noqa: E402
+from web import artikel, belajar, lastmod, metode_extra, core, feedback_web, guide_data, i18n, registry, render  # noqa: E402
 from web.i18n import lang_of  # noqa: E402
 from starlette.responses import HTMLResponse  # noqa: E402
 
@@ -108,6 +108,55 @@ async def search_index_json(request):
     lang = "en" if request.path_params.get("lang") == "en" else "id"
     return Response(search_index(lang), media_type="application/json")
 
+# ------------------------------------------------------------------ meta judul & deskripsi
+TITLE_MAX, DESC_MAX, DESC_MIN = 60, 160, 70
+_TITLE_DROP = ((" – Belajar Statistika", ""), (" – Learn Statistics", ""), (" – Kalkulator Online", " – Kalkulator"), (" – Online Calculator", " – Calculator"),
+               (" | GetComput", ""), (" – GetComput", ""), (" – Kalkulator", ""), (" – Calculator", ""), ("Materi: ", ""), ("Lesson: ", ""))
+DESC_FILL = {"module": ("Penjelasan, persamaan, contoh hitung, dan latihan di kalkulator.",
+                        "Explanation, equations, a worked example, and calculator practice.")}
+
+
+def fit_title(t):
+    """Pangkas bagian pelengkap judul (bukan nama metode) sampai <= 60 karakter agar tidak terpotong di Google."""
+    for old, new in _TITLE_DROP:
+        if len(t) <= TITLE_MAX:
+            break
+        t = t.replace(old, new)
+    return t
+
+
+def fit_desc(d, fill=""):
+    """Deskripsi 70–160 karakter: buang kalimat akhir bila kepanjangan, tambah kalimat pelengkap bila kependekan."""
+    d = " ".join(d.split())
+    if len(d) < DESC_MIN and fill and len(d) + 1 + len(fill) <= DESC_MAX:
+        d = f"{d} {fill}"
+    if len(d) <= DESC_MAX:
+        return d
+    sent = re.split(r"(?<=[.!?])\s+", d)
+    out = ""
+    for x in sent:
+        if len(out) + len(x) + (1 if out else 0) > DESC_MAX:
+            break
+        out = f"{out} {x}" if out else x
+    if out:
+        return out
+    cut = d[:DESC_MAX - 1].rsplit(" ", 1)[0].rstrip(",;:")
+    return cut + "…"
+
+
+def breadcrumb_ld(b, path, active, name, lang):
+    """BreadcrumbList: Beranda › bagian menu (bila ada) › halaman ini."""
+    en = lang == "en"
+    pre = "/en" if en else ""
+    labels = {h: lab.split(" ", 1)[-1] for h, lab in i18n.NAV[lang]}
+    crumbs = [(b + (pre + "/" if en else "/"), labels["/"])]
+    if active not in ("/", path) and active in labels:
+        crumbs.append((b + pre + active, labels[active]))
+    crumbs.append((b + pre + path, name))
+    return json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList",
+                       "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (u, n) in enumerate(crumbs)]},
+                      ensure_ascii=False).replace("<", "\\u003c")
+
 
 def page(request, name, *, title="", description="", path, hero_title="", hero_lead="", hero_tags=None, active=None, status=200,
          key=None, meta_vars=None, ready=None, **ctx):
@@ -121,6 +170,8 @@ def page(request, name, *, title="", description="", path, hero_title="", hero_l
         hero_title = me.get("hero_title", hero_title).format(**mv) if mv and "hero_title" in me else me.get("hero_title", hero_title)
         hero_lead = me.get("hero_lead", hero_lead).format(**mv) if mv and "hero_lead" in me else me.get("hero_lead", hero_lead)
         hero_tags = me.get("hero_tags", hero_tags)
+    title = fit_title(title)
+    description = fit_desc(description, DESC_FILL.get(key, ("", ""))[1 if en else 0])
     if ready is None:
         ready = path in i18n.READY_PATHS
     b = base_url(request)
@@ -134,6 +185,7 @@ def page(request, name, *, title="", description="", path, hero_title="", hero_l
                author_name=AUTHOR_NAME, author_bio=AUTHOR_BIO, asset_v=ASSET_V, goatcounter=GOATCOUNTER, adsense=ADSENSE, ga_id=GA_ID, jsonld=ctx.get("jsonld"), request=request,
                lang=lang, ready_en=ready, noindex=(en and not ready), alt_id=b + path,
                alt_en=b + ("/en/" if path == "/" else "/en" + path), qs=("?" + request.url.query) if request.url.query else "")
+    ctx["jsonld_bc"] = breadcrumb_ld(b, path, act, hero_title or title, lang) if path != "/" and status == 200 else None
     tpl = f"en/{name}" if en and os.path.exists(os.path.join(HERE, "templates", "en", name)) else name
     html = templates.env.get_template(tpl).render(**ctx)
     if en:
@@ -215,7 +267,7 @@ async def home(request):
     g = {f: i18n.loc_groups(registry.groups(f), lang_of(request) == "en") for f in (registry.FAM_DES, registry.FAM_REG)}
     n_des = sum(len(v) for v in g["des"].values())
     n_reg = sum(len(v) for v in g["reg"].values())
-    return page(request, "home.html", key="home", title="GetComput – Belajar Statistika Online dengan Alat Hitung (ANOVA, Rancangan Percobaan, Regresi)",
+    return page(request, "home.html", key="home", title="GetComput – Belajar Statistika & Kalkulator ANOVA, Regresi",
                 description="Belajar statistika berbahasa Indonesia: 62 modul dengan persamaan, contoh hitung, dan latihan, dari dasar, rancangan percobaan, sampai regresi lanjutan. "
                             "Dilengkapi alat hitung ANOVA, uji lanjut, dan regresi untuk berlatih.",
                 path="/", hero_title="Belajar statistika, lalu praktikkan",
@@ -223,9 +275,23 @@ async def home(request):
                           "Alat hitung di dalamnya membantu Anda mempraktikkan setiap materi dengan data sendiri.",
                 hero_tags=["62 modul belajar", "Persamaan & contoh hitung", "Alat hitung untuk latihan", "Gratis"],
                 groups=g, n_des=n_des, n_reg=n_reg, n_all=n_des + n_reg, photos=HOME_PHOTOS, stages=_home_stages(), n_mod=len(belajar.ORDER),
-                jsonld=json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "GetComput", "applicationCategory": "EducationalApplication",
-                                   "inLanguage": lang_of(request), "operatingSystem": "Web", "url": base_url(request) + "/",
-                                   "description": "Web pembelajaran statistika dengan alat hitung untuk berlatih."}, ensure_ascii=False))
+                jsonld=home_ld(request))
+
+
+def home_ld(request):
+    """WebSite + Organization + WebApplication untuk beranda (satu @graph)."""
+    b, lang = base_url(request), lang_of(request)
+    home_url = b + ("/en/" if lang == "en" else "/")
+    org = {"@type": "Organization", "@id": b + "/#org", "name": "GetComput", "url": b + "/", "logo": f"{b}/static/favicon-192.png",
+           "sameAs": ["https://wise.getcomput.com/", "https://stock.getcomput.com/"]}
+    if CONTACT_EMAIL:
+        org["email"] = CONTACT_EMAIL
+    graph = [org,
+             {"@type": "WebSite", "@id": b + "/#website", "name": "GetComput", "url": home_url, "inLanguage": lang, "publisher": {"@id": b + "/#org"}},
+             {"@type": "WebApplication", "name": "GetComput", "applicationCategory": "EducationalApplication", "inLanguage": lang, "operatingSystem": "Web",
+              "url": home_url, "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "publisher": {"@id": b + "/#org"},
+              "description": "Statistics learning site with calculators for practice." if lang == "en" else "Web pembelajaran statistika dengan alat hitung untuk berlatih."}]
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
 
 
 async def family_page(request):
@@ -256,7 +322,7 @@ async def method_page(request):
     return page(request, "method.html", key="method", meta_vars={"t": m["title"], "d": m["desc"]}, ready=m["slug"] in i18n.EN_METHODS, title=f"{m['title']} – Kalkulator Online | GetComput",
                 description=f"{m['desc']} Hitung online: tabel hasil, uji asumsi, grafik, dan interpretasi otomatis.", path=path, active="/" + registry.FAM_PATH[m["family"]],
                 hero_title=m["title"], hero_lead=m["desc"], hero_tags=m["tags"], m=m, fam_name=(i18n.FAM_NAME_EN if lang_of(request) == "en" else registry.FAM_NAME)[m["family"]],
-                fam_path=registry.FAM_PATH[m["family"]], related=related, spec=spec, flow=flow, jsonld=ld, module=mod_,
+                fam_path=registry.FAM_PATH[m["family"]], related=related, spec=spec, flow=flow, jsonld=ld, module=mod_, hero_photo=None,
                 ext=i18n.loc_extra(m["slug"], en))
 
 
@@ -413,7 +479,7 @@ async def about(request):
 
 
 async def privacy(request):
-    return page(request, "privacy.html", key="privacy", title="Kebijakan Privasi & Penafian – GetComput", description="Kebijakan privasi dan penafian GetComput.",
+    return page(request, "privacy.html", key="privacy", title="Kebijakan Privasi & Penafian – GetComput", description="Data apa yang disimpan GetComput, cara kerja cookie dan iklan, serta batas tanggung jawab atas hasil perhitungan statistika.",
                 path="/privasi", hero_title="Kebijakan Privasi & Penafian", hero_lead="Bagaimana data Anda diperlakukan dan batas tanggung jawab layanan.",
                 contact=contact_html(lang_of(request) == "en"), contact_email=CONTACT_EMAIL, updated=tgl(POLICY_DATE, lang_of(request) == "en"))
 
@@ -452,7 +518,7 @@ async def contact_page(request):
 
 
 async def terms_page(request):
-    return page(request, "syarat.html", key="syarat", title="Syarat & Ketentuan – GetComput", description="Syarat dan ketentuan penggunaan situs GetComput.",
+    return page(request, "syarat.html", key="syarat", title="Syarat & Ketentuan – GetComput", description="Aturan penggunaan GetComput: pemakaian kalkulator dan materi, hak cipta, batas tanggung jawab, dan perubahan layanan.",
                 path="/syarat", hero_title="Syarat & Ketentuan", hero_lead="Aturan penggunaan materi, alat hitung, dan hak cipta di GetComput.",
                 updated=tgl(POLICY_DATE))
 
@@ -473,36 +539,65 @@ async def robots(request):
     return PlainTextResponse(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {base_url(request)}/sitemap.xml\n")
 
 
-async def sitemap(request):
-    b = base_url(request)
-    urls = (["/", "/belajar", "/rancangan-percobaan", "/regresi", "/panduan", "/alur-metode", "/masukan", "/tentang", "/privasi"]
-            + ["/artikel", "/kontak", "/syarat"] + [f"/artikel/{s}" for s in artikel.ORDER]
-            + [f"/metode/{m['slug']}" for m in registry.METHODS] + [f"/belajar/{s}" for s in belajar.ORDER])
+SITEMAP_PARTS = ("halaman", "alat", "belajar", "artikel", "en")
 
-    def en_ready(u):
-        if u.startswith("/metode/"):
-            return u.split("/")[-1] in i18n.EN_METHODS
-        if u.startswith("/belajar/"):
-            return u.split("/")[-1] in i18n.EN_MODULES
-        return u in i18n.READY_PATHS
 
+sitemap_urls = lastmod.all_urls
+
+
+def _en(u):
+    return "/en/" if u == "/" else "/en" + u
+
+
+def _build_date():
     import datetime as _dt
-    lm = "<lastmod>" + _dt.datetime.fromtimestamp(int(ASSET_V), _dt.timezone.utc).strftime("%Y-%m-%d") + "</lastmod>" if ASSET_V.isdigit() else ""
+    return _dt.datetime.fromtimestamp(int(ASSET_V), _dt.timezone.utc).strftime("%Y-%m-%d") if ASSET_V.isdigit() else date.today().isoformat()
+
+
+def _xml(body, index=False):
+    tag = "sitemapindex" if index else "urlset"
+    xhtml = "" if index else ' xmlns:xhtml="http://www.w3.org/1999/xhtml"'
+    return Response(f'<?xml version="1.0" encoding="UTF-8"?><{tag} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"{xhtml}>{body}</{tag}>',
+                    media_type="application/xml")
+
+
+def _lastmods():
+    parts = sitemap_urls()
+    urls = [u for k in ("halaman", "alat", "belajar") for u in parts[k]] + [_en(u) for u in parts["en"]]
+    lm = lastmod.dates(urls, _build_date())
+    for s in artikel.ORDER:
+        lm[f"/artikel/{s}"] = artikel.BY_SLUG[s]["updated"]
+    return parts, lm
+
+
+async def sitemap(request):
+    """Indeks sitemap: tiap bagian punya berkas sendiri agar status indeks per bagian terlihat di Search Console."""
+    b = base_url(request)
+    parts, lm = _lastmods()
+    body = ""
+    for k in SITEMAP_PARTS:
+        us = parts[k] if k != "en" else [_en(u) for u in parts[k]]
+        latest = max((lm[u] for u in us), default=_build_date())
+        body += f"<sitemap><loc>{b}/sitemap-{k}.xml</loc><lastmod>{latest}</lastmod></sitemap>"
+    return _xml(body, index=True)
+
+
+async def sitemap_part(request):
+    k = request.path_params["part"]
+    if k not in SITEMAP_PARTS:
+        return await not_found(request, None)
+    b = base_url(request)
+    parts, lm = _lastmods()
+    en_set = set(parts["en"])
     out = []
-    for u in urls:
-        if en_ready(u):
-            ue = "/en/" if u == "/" else "/en" + u
-            alt = (f'<xhtml:link rel="alternate" hreflang="id" href="{b}{u}"/><xhtml:link rel="alternate" hreflang="en" href="{b}{ue}"/>'
+    for u in parts[k]:
+        loc = _en(u) if k == "en" else u
+        alt = ""
+        if u in en_set:
+            alt = (f'<xhtml:link rel="alternate" hreflang="id" href="{b}{u}"/><xhtml:link rel="alternate" hreflang="en" href="{b}{_en(u)}"/>'
                    f'<xhtml:link rel="alternate" hreflang="x-default" href="{b}{u}"/>')
-            out.append(f"<url><loc>{b}{u}</loc>{lm}{alt}</url>")
-            out.append(f"<url><loc>{b}{ue}</loc>{lm}{alt}</url>")
-        elif u.startswith("/artikel/"):
-            out.append(f"<url><loc>{b}{u}</loc><lastmod>{artikel.BY_SLUG[u.split('/')[-1]]['updated']}</lastmod></url>")
-        else:
-            out.append(f"<url><loc>{b}{u}</loc>{lm}</url>")
-    body = ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-            'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "".join(out) + "</urlset>")
-    return Response(body, media_type="application/xml")
+        out.append(f"<url><loc>{b}{loc}</loc><lastmod>{lm[loc]}</lastmod>{alt}</url>")
+    return _xml("".join(out))
 
 
 async def healthz(request):
@@ -748,7 +843,7 @@ routes = [
     Route("/metode/{slug}", method_page), Route("/belajar", learn_index), Route("/belajar/{slug}", learn_module), Route("/panduan", guide), Route("/alur-metode", flow_page), Route("/masukan", feedback_page),
     Route("/api/feedback", api_feedback, methods=["POST"]), Route("/api/{slug}/gen", api_gen, methods=["POST"]), Route("/tentang", about), Route("/privasi", privacy),
     Route("/artikel", article_index), Route("/artikel/{slug}", article_page), Route("/kontak", contact_page), Route("/syarat", terms_page),
-    Route("/search-index-{lang}.json", search_index_json), Route("/robots.txt", robots), Route("/ads.txt", ads_txt), Route("/sitemap.xml", sitemap), Route("/healthz", healthz),
+    Route("/search-index-{lang}.json", search_index_json), Route("/robots.txt", robots), Route("/ads.txt", ads_txt), Route("/sitemap.xml", sitemap), Route("/sitemap-{part}.xml", sitemap_part), Route("/healthz", healthz),
     Route("/api/parse", api_parse, methods=["POST"]), Route("/api/inspect", api_inspect, methods=["POST"]),
     Route("/api/{slug}/sample", api_sample), Route("/api/{slug}/run", api_run, methods=["POST"]),
     Route("/api/{slug}/xlsx", api_xlsx, methods=["POST"]),
